@@ -98,11 +98,7 @@ export const processDocument = createServerFn({ method: "POST" })
           .from("documents")
           .download(doc.storage_path);
         if (dlErr || !file) throw new Error(dlErr?.message ?? "Download failed");
-        const buf = new Uint8Array(await file.arrayBuffer());
-        // base64 encode
-        let binary = "";
-        for (let i = 0; i < buf.byteLength; i++) binary += String.fromCharCode(buf[i]);
-        const b64 = btoa(binary);
+        const b64 = Buffer.from(await file.arrayBuffer()).toString("base64");
         const mime = doc.mime_type || "application/pdf";
         const isImage = mime.startsWith("image/");
         extraction = await chatJSON<Extraction>({
